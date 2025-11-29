@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Timer App</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+ color: white;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    nav button {
+      padding: 10px 20px;
+      border: none;
+      background: #333;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+   #startBtn {
+  background: #4fe4e7;
+  color: white;
+  opacity: 1;   /* ← 1 = 완전 선명 */
+}
+
+#stopBtn {
+  background: #ed6d8f;
+  color: white;
+  opacity: 1;
+}
+
+#resetBtn {
+  background: #777;
+  color: white;
+  opacity: 1;
+}
+    .hidden { display: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+  </style>
+  <style>
+    .theme-bg {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: -1;
+    }
+#startBtn, #stopBtn, #resetBtn {
+  position: relative;
+  z-index: 2;   /* 버튼을 배경 이미지보다 위로 올림 */
+}
+
+<style>
+  /* 기존 CSS ... */
+
+  /* 타이머 페이지 항상 앞으로 */
+  #timerPage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    width: 400px;
+    height: 400px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+</style>
+
+  </style>
+<style>
+  .side-gif {
+    position: fixed;
+    width: 320px;
+    height: auto;
+    z-index: -1;   /* ← 앞으로 너무 튀어나오지 않음 */
+    pointer-events: none;
+  }
+
+  .left-gif { left: 10px; bottom: 10px; }
+  .left-top { left: 10px; top: 10px; }
+  .right-gif { right: 10px; bottom: 10px; }
+  .right-top { right: 10px; top: 10px; }
+  .center-top { left: 50%; top: 10px; transform: translateX(-50%); }
+  .center-bottom { left: 50%; bottom: 10px; transform: translateX(-50%); }
+
+/* 타이머 페이지 안의 내용 전체 가운데 정렬 */
+#timerPage {
+  text-align: center;
+}
+
+/* 버튼들을 가운데 정렬하기 위한 flex 정렬 */
+#timerPage button {
+  display: inline-block;
+}
+
+#timerPage {
+  margin-top: 200px; /* 전체 컨텐츠를 화면 아래로 200px 내림 */
+  text-align: center; /* 가운데 정렬 유지 */
+  position: relative; /* 배경 이미지 기준 */
+}
+
+#timerPage {
+  height: 340px;   /* 원하는 높이로 변경 */
+  width: 400px;    /* 필요하면 너비도 조절 가능 */
+}
+
+#timerDisplay {
+  font-size: 4em;    /* 숫자 크기 */
+}
+
+.fullscreen-front-image {
+  position: fixed;       /* 화면 스크롤에도 고정 */
+  top: 0;
+  left: 0;
+  width: 100vw;          /* 화면 전체 너비 */
+  height: 100vh;         /* 화면 전체 높이 */
+  object-fit: cover;     /* 화면 비율에 맞게 확대/축소 */
+  z-index: 9999;         /* 맨 앞에 보이게 */
+  pointer-events: none;  /* 클릭이나 이벤트 방해 안 함 */
+  opacity: 0.2; 
+}
+
+</style>
+</head>
+<body>
+  <h1>*ੈ✩‧₊˚༺☆༻*ੈ✩‧₊˚</h1>
+
+  <nav>
+
+  </nav>
+
+  <!-- 타이머 페이지 -->
+  <div id="timerPage" class="container" style="position:relative; overflow:hidden;">
+    <img src="https://i.pinimg.com/originals/e8/40/dd/e840ddcc7a1d6e0fbd8147839af2fbff.gif" alt="bg" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -40%); width:110%; opacity:0.5; pointer-events:none; z-index:0;" />
+    <h2 id="timerDisplay">00:00:00</h2>
+
+    <button id="startBtn">START</button>
+    <button id="stopBtn">STOP</button>
+    <button id="resetBtn">RESET</button>
+
+    <div class="record-list">
+      <h3>그동안 공부한 시간</h3>
+      <p id="todayRecord">0분</p>
+    </div>
+  </div>
+
+
+  <script>
+    let timer = 0;
+    let interval = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const todayRecord = document.getElementById('todayRecord');
+    const dailyTable = document.getElementById('dailyTable');
+
+    function showPage(id) {
+      document.getElementById('timerPage').classList.add('hidden');
+      document.getElementById('dailyPage').classList.add('hidden');
+      document.getElementById('chartPage').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+
+      if (id === 'dailyPage') loadDailyTable();
+      if (id === 'chartPage') drawWeekChart();
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function loadToday() {
+      const today = new Date().toISOString().slice(0,10);
+      const data = JSON.parse(localStorage.getItem('studyRecords') || '{}');
+      todayRecord.textContent = (data[today] || 0) + '분';
+    }
+
+    function saveRecord(seconds) {
+      const today = new Date().toISOString().slice(0,10);
+      const data = JSON.parse(localStorage.getItem('studyRecords') || '{}');
+      const minutes = Math.floor(seconds / 60);
+      data[today] = (data[today] || 0) + minutes;
+      localStorage.setItem('studyRecords', JSON.stringify(data));
+      loadToday();
+    }
+
+    document.getElementById('startBtn').onclick = function() {
+      if (interval) return;
+      interval = setInterval(() => {
+        timer++;
+        timerDisplay.textContent = formatTime(timer);
+      }, 1000);
+    };
+
+    document.getElementById('stopBtn').onclick = function() {
+      if (!interval) return;
+      clearInterval(interval);
+      interval = null;
+      saveRecord(timer);
+    };
+
+    document.getElementById('resetBtn').onclick = function() {
+      timer = 0;
+      timerDisplay.textContent = '00:00:00';
+      clearInterval(interval);
+      interval = null;
+    };
+
+    function loadDailyTable() {
+      const data = JSON.parse(localStorage.getItem('studyRecords') || '{}');
+      dailyTable.innerHTML = '';
+      const entries = Object.entries(data).sort();
+      entries.forEach(([date, minutes]) => {
+        dailyTable.innerHTML += `<tr><td>${date}</td><td>${minutes}</td></tr>`;
+      });
+    }
+
+    function drawWeekChart() {
+      const ctx = document.getElementById('weekChart');
+      const data = JSON.parse(localStorage.getItem('studyRecords') || '{}');
+      const dates = Object.keys(data).sort();
+
+      const labels = dates.slice(-7);
+      const values = labels.map(d => data[d]);
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{ label: '공부 시간(분)', data: values }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    loadToday();
+  </script>
+  <!-- 테마 이미지 (스즈미야 하루히) -->
+  <img class="theme-bg" src="https://i.pinimg.com/originals/a0/df/67/a0df671171aae1ba7f898e816692d187.gif" alt="스즈미야 하루히 테마" />
+</body>
+</html>
+
+<img src="https://i.pinimg.com/originals/28/0e/15/280e15a440db7b28cc9f854eb1dd3d4f.gif" class="fullscreen-front-image" alt="앞면 이미지">
+
+<!-- 좌측 아래 작은 GIF -->
+<img src="https://i.pinimg.com/originals/75/d5/00/75d500dfd058064a4805b5776ee69917.gif" class="side-gif left-gif">
+
+<!-- 좌측 위 -->
+<img src="https://i.pinimg.com/originals/df/42/3e/df423e9dd0374e6ff4961471c2833867.gif" class="side-gif left-top">
+
+<!-- 우측 아래 작은 GIF -->
+<img src="https://i.pinimg.com/originals/65/80/1f/65801ff40d071ef52de4729136b2f5a6.gif" class="side-gif right-gif">
+
+<!-- 우측 위 -->
+<img src="https://i.pinimg.com/originals/01/8a/6f/018a6f6c99b7366db18b3e7f580e67b8.gif" class="side-gif right-top">
+
+<!-- 가운데 위 -->
+<img src="https://i.pinimg.com/originals/73/09/a2/7309a2ccc75cd3c84d0cf031e0f2cc85.gif" class="side-gif center-top">
+
+<!-- 가운데 아래 -->
+<img src="https://i.pinimg.com/originals/e8/f6/9d/e8f69d5e3a9ece75036fe0dda7ae9617.gif" class="side-gif center-bottom">
